@@ -52,37 +52,27 @@
     </style>
 </head>
 <body>
-    <h1>２０２６年５月（JS共通化テスト）</h1>
-    <div style="text-align: center; margin-bottom: 20px;">
-       <button onclick="toggleDarkMode()" id="darkModeBtn" style="padding: 10px 20px; border-radius: 20px; cursor: pointer; border: 1px solid #ddd; background: #fff; color: #333; font-weight: bold;">
-            🌙 ダークモードにする
+    <h1 id="calendar-title">2026年5月</h1>
+    <div style="text-align: center; margin-bottom: 20px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
+       <button onclick="changeMonth(-1)" style="padding: 10px 18px; border-radius: 20px; cursor: pointer; border: 1px solid #ddd; background: #fff; color: #333; font-weight: bold;">
+        ◀ 前月
+       </button>
+       <button onclick="goToToday()" style="padding: 10px 18px; border-radius: 20px; cursor: pointer; border: 1px solid #ddd; background: #fff; color: #333; font-weight: bold;">
+        📅 今月
+       </button>
+       <button onclick="changeMonth(1)" style="padding: 10px 18px; border-radius: 20px; cursor: pointer; border: 1px solid #ddd; background: #fff; color: #333; font-weight: bold;">
+        次月 ▶
+       </button>
+       <button onclick="toggleDarkMode()" id="darkModeBtn" style="padding: 10px; border-radius: 20px; cursor: pointer; border: 1px solid #ddd; background: #fff; color: #333; font-weight: bold;">
+        🌙 ダークモードにする
        </button>
     </div>
     <table>
         <thead>
             <tr><th>日</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr>
         </thead>
-        <tbody>
-            <tr>
-                <td class="other-month"><a href="#" class="date-row"><span class="day-num">26</span></a><ul><li></li></ul></td>
-                <td class="other-month"><a href="#" class="date-row"><span class="day-num">27</span></a><ul><li></li></ul></td>
-                <td class="other-month"><a href="#" class="date-row"><span class="day-num">28</span></a><ul><li></li></ul></td>
-                <td class="other-month"><a href="#" class="date-row"><span class="day-num">29</span></a><ul><li></li></ul></td>
-                <td class="other-month"><a href="#" class="date-row"><span class="day-num">30</span></a><ul><li></li></ul></td>
-                <!-- 🌟 リンク先が「diary.html?date=日付」になっている点に注目！ -->
-                 <td><a href="diary.html?date=2026-05-01" class="date-row"><span class="day-num">1</span></a><ul><li>● 1日を見る</li></ul></td>
-                 <td class="sat"><a href="diary.html?date=2026-05-02" class="date-row"><span class="day-num">2</span></a><ul><li>● 2日を見る</li></ul></td>
-            </tr>
-            <tr>
-                <td class="holiday"><a href="diary.html?date=2026-05-03" class="date-row"><span class="day-num">3</span><span class="holiday-name">憲法記念日</span></a></td>
-                <td class="holiday"><a href="diary.html?date=2026-05-04" class="date-row"><span class="day-num">4</span><span class="holiday-name">みどりの日</span></a></td>
-                <td class="holiday"><a href="diary.html?date=2026-05-05" class="date-row"><span class="day-num">5</span><span class="holiday-name">こどもの日</span></a></td>
-                <td class="holiday"><a href="diary.html?date=2026-05-06" class="date-row"><span class="day-num">6</span><span class="holiday-name">振替休日</span></a></td>
-                <td><a href="diary.html?date=2026-05-07" class="date-row"><span class="day-num">7</span></a><ul><li>● 7日を見る</li></ul></td>
-                <td><a href="diary.html?date=2026-05-08" class="date-row"><span class="day-num">8</span></a><ul><li>● 8日を見る</li></ul></td>
-                <td class="sat"><a href="diary.html?date=2026-05-09" class="date-row"><span class="day-num">9</span></a><ul><li>● 9日を見る</li></ul></td>
-            </tr>
-            <!-- 💡 テスト用として2週目まで記載しています。仕組みが動いたら後からいくらでも増やせます -->
+        <tbody id="calendar-body">
+            <!-- ここにJavaScriptで1ヶ月分のマスが自動生成されます！-->
         </tbody>
     </table>
     <script>
@@ -96,6 +86,157 @@
                 btn.innerHTML = '🌙 ダークモードにする'; btn.style.background = '#fff'; btn.style.color = '#333'; btn.style.borderColor = '#ddd';
             }
         }
+
+        // ★ ここから追加：GASのウェブアプリURL（末尾が /exec のもの）を貼り付け！
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbxxX0ayULiotxALyIgs-4PNf6KXNsTtyNX_VDbV8qLua2bJVLcmIDZ1sSKag9wEDGR6ZA/exec';
+        // ★ ここを追加：日本の祝日を全自動取得する無料API！  
+        const HOLIDAY_API_URL = 'https://holidays-jp.github.io/api/v1/date.json';
+
+        // 祝日リスト（スプシのJ列に入れた祝日に自動で合体します！）
+        const defaultHolidays = {
+            "2026-05-03": "憲法記念日",
+            "2026-05-04": "みどりの日",
+            "2026-05-05": "こどもの日",
+            "2026-05-06": "振替休日"
+        };
+
+        // 1か月分のカレンダーを自動で作る関数
+        function renderCalendar(year, month, scheduleData = {}) {
+            // ★ ここを追加:上のタイトルを「〇〇年〇〇月」に自動更新！
+            const titleEl = document.getElementById('calendar-title');
+            if (titleEl) titleEl.textContent = `${year}年${month}月`;
+
+            const tbody = document.getElementById('calendar-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            // 対象月の1日・最終日・先月の最終日を取得
+            const firstDay = new Date(year, month - 1, 1);
+            const lastDate = new Date(year, month, 0).getDate();
+            const startDayOfWeek = firstDay.getDay(); // 0(日) ～ 6(土)
+            const prevLastDate = new Date(year, month - 1, 0).getDate();
+
+            let row = document.createElement('tr');
+
+            // ① 先月の余白マス（例: 4/26～30）を作る
+            for (let i = startDayOfWeek - 1; i >= 0; i--) {
+                const td = document.createElement('td');
+                td.className = 'other-month';
+                td.innerHTML = `<a href="#" class="date-row"><span class="day-num">${prevLastDate - i}</span></a><ul><li></li></ul>`;
+                row.appendChild(td);
+            }
+
+            // ② 今月の1日～最終日（31日）までを作る
+            for (let day = 1; day <= lastDate; day++) {
+                const currentDayOfWeek = (startDayOfWeek + day - 1) % 7;
+                const mm = String(month).padStart(2, '0');
+                const dd = String(day).padStart(2, '0');
+                const dateKey = `${year}-${mm}-${dd}`;
+                
+                const dayInfo = scheduleData[dateKey] || {};
+                const holidayName = dayInfo.holiday || (typeof autoHolidays !== 'undefined' && 
+                (typeof autoHolidays[dateKey] === 'string' ? autoHolidays[dateKey] : autoHolidays[dateKey]?.name)) 
+                || defaultHolidays[dateKey] || '';
+ 
+                // console.log(dateKey, holidayName); 
+
+                const td = document.createElement('td');
+                if (holidayName) {
+                    td.className = 'holiday';
+                } else if (currentDayOfWeek === 0) {
+                    td.className = 'sun';
+                } else if (currentDayOfWeek === 6) {
+                    td.className = 'sat';
+                }
+
+                // 日付と祝日名のHTML
+                const holidayHtml = holidayName ? `<span class="holiday-name">${holidayName}</span>` : '';
+
+                // スプシに「今日のテーマ」があれば緑色で表示、なければ「● ○日を見る」
+                const themeHtml = dayInfo.theme ? `<li style="color: #2e6b4f; font-weight: bold;">● ${dayInfo.theme}</li>` : (holidayName ? '' : `<li>● ${day}日を見る</li>`);
+                const ulHtml = themeHtml ? `<ul>${themeHtml}</ul>` : '';
+
+                td.innerHTML = `<a href="diary.html?date=${dateKey}" class="date-row"><span class="day-num">${day}</span>${holidayHtml}</a>${ulHtml}`;
+                row.appendChild(td);
+
+                // 土曜日まできたら1週間分の行をテーブルに追加し、次の行を作る
+                if (currentDayOfWeek === 6) {
+                    tbody.appendChild(row);
+                    row = document.createElement('tr');
+                }
+            }
+
+            // ③ 来月の余白マス（例: 6/1～6）で最終週の残りを埋める
+            const remainingDays = (7 - row.children.length) % 7;
+            for (let nextDay = 1; nextDay <= remainingDays; nextDay++) {
+                const td = document.createElement('td');
+                td.className = 'other-month';
+                td.innerHTML = `<a href="#" class="date-row"><span class="day-num">${nextDay}</span></a><ul><li></li></ul>`;
+                row.appendChild(td);
+            }
+            if (row.children.length > 0) {
+                tbody.appendChild(row);
+            }
+        }
+
+        // ★ 初期表示を「現実の今月（自動）」にする！
+        const today = new Date();
+        let currentYear = today.getFullYear();
+        let currentMonth = today.getMonth() + 1;
+
+        let cachedScheduleData = {}; // スプシの予定を記憶
+        let autoHolidays = {};       // 祝日APIのデータを記憶
+
+        // 前月・次月に切り替え関数（diff は -1 か 1）
+        function changeMonth(diff) {
+            currentMonth += diff;
+            if (currentMonth < 1) {
+                currentMonth = 12;
+                currentYear--;
+            } else if (currentMonth > 12) {
+                currentMonth = 1;
+                currentYear++;
+            }
+            renderCalendar(currentYear, currentMonth, cachedScheduleData);
+        }
+
+        // 「今月」へ一気にジャンプする関数
+        function goToToday() {
+            const now = new Date();
+            currentYear = now.getFullYear();
+            currentMonth = now.getMonth() + 1;
+            renderCalendar(currentYear, currentMonth, cachedScheduleData);
+        }
+
+        // スプレッドシートから予定を取得してカレンダーに反映する関数
+        async function loadScheduleFromGas() {
+            // 通信待ちの間も真っ白にならないよう、先に枠だけ2026年5月を描いておく
+            renderCalendar(currentYear, currentMonth);
+
+            try {
+                // ① 日本の祝日を自動取得！
+                const holidayRes = await fetch(HOLIDAY_API_URL);
+                autoHolidays = await holidayRes.json();
+                console.log('祝日データを自動取得しました！');
+            } catch (err) {
+                console.error('祝日の読み込みエラー:', err);
+            }
+
+            try {
+                // ② スプレッドシートの予定を取得して記憶！
+                const res = await fetch(GAS_URL);
+                cachedScheduleData = await res.json();
+                console.log('スプシから予定を取得しました！:', cachedScheduleData);
+            } catch (err) {
+                console.error('予定の読み込みエラー:', err);
+            }
+
+            // ③ 祝日とスプシ予定の両方を流し込んでカレンダーを再描画！
+            renderCalendar(currentYear, currentMonth, cachedScheduleData);
+        }
+
+        // 画面が開いたら自動実行！
+        loadScheduleFromGas();
     </script>
 </body>
 </html>

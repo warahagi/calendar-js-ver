@@ -37,6 +37,12 @@
             border: 1px solid #ffcc80; /* 枠線は綺麗にオレンジ（薄黄色）に光らせる */
             color: #f5f5f5;            /* 💡文字色を少し明るい白系にしておくと読みやすくなります！ */
         }
+
+        [contentededitable="true"]:empty::before {
+            content: attr(dara-placeholder);
+            color: #999;
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
@@ -45,7 +51,8 @@
     
      <div style="max-width: 800px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">   
        <a href="index.html" style="text-decoration: none; color: #4a4a4a; font-size: 0.9em;">← カレンダーに戻る</a>
-       <button id="darkModeBtn" onclick="toggleDarkMode()" style="padding: 10px 20px; font-size: 16px; cursor: pointer; border-radius: 8px; border: 1px solid #ddd; background: #fff; transition: all 0.3s;">
+       <button id="darkModeBtn" onclick="toggleDarkMode()" style="padding: 10px 20px; font-size: 16px; cursor: pointer; 
+       border-radius: 8px; border: 1px solid #ddd; background: #fff; transition: all 0.3s;">
            🌙 ダークモードにする
        </button>
     </div>
@@ -62,130 +69,165 @@
             <tr>
                 <td>1時限目<br><small>9:30 - 10:20</small></td>
                 <td id="period-1">（データなし）</td>
-                <td contenteditable="true" class="placeholder">（ここにクリックして入力できます）</td> 
+                <td contenteditable="true" class="placeholder" data-placeholder="（ここにクリックして入力できます）"></td> 
             </tr>
             <tr class="short-row">
                 <td>小休憩<br><small>10:20 - 10:30</small></td>
-                <td colspan="2" contenteditable="true" class="placeholder">リフレッシュ / ストレッチなど（ここにクリックして入力できます）</td>
+                <td colspan="2" contenteditable="true" class="placeholder" data-placeholder="リフレッシュ / ストレッチなど（ここにクリックして入力できます）"></td>
             </tr>
             <tr>
                 <td>2時限目<br><small>10:30 - 11:20</small></td>
                 <td id="period-2">（データなし）</td>
-                <td contenteditable="true" class="placeholder">（ここにクリックして入力できます）</td>
+                <td contenteditable="true" class="placeholder" data-placeholder="（ここにクリックして入力できます）"></td>
             </tr>
             <tr class="short-row">
                 <td>小休憩<br><small>11:20 - 11:30</small></td>
-                <td colspan="2" contenteditable="true" class="placeholder">リフレッシュ / ストレッチなど（ここにクリックして入力できます）</td>
+                <td colspan="2" contenteditable="true" class="placeholder" data-placeholder="リフレッシュ / ストレッチなど（ここにクリックして入力できます）"></td>
             </tr>
             <tr>
                 <td>3時限目<br><small>11:30 - 12:20</small></td>
                 <td id="period-3">（データなし）</td>
-                <td contenteditable="true" class="placeholder">（ここにクリックして入力できます）</td>
+                <td contenteditable="true" class="placeholder" data-placeholder="（ここにクリックして入力できます）"></td>
             </tr>
             <tr class="short-row">
                 <td>お昼休憩<br><small>12:20 - 13:20</small></td>
-                <td colspan="2" contenteditable="true" class="placeholder">韓国料理屋さんなど（ここにクリックして入力できます）</td>
+                <td colspan="2" contenteditable="true" class="placeholder" data-placeholder="韓国料理屋さんなど（ここにクリックして入力できます）"></td>
             </tr>
             <tr>
                 <td>4時限目<br><small>13:20 - 14:10</small></td>
                 <td id="period-4">（データなし）</td>
-                <td contenteditable="true" class="placeholder">（ここにクリックして入力できます）</td>
+                <td contenteditable="true" class="placeholder" data-placeholder="（ここにクリックして入力できます）"></td>
             </tr>
             <tr class="short-row">
                 <td>小休憩<br><small>14:10 - 14:20</small></td>
-                <td colspan="2" contenteditable="true" class="placeholder">リフレッシュ / ストレッチなど（ここにクリックして入力できます）</td>
+                <td colspan="2" contenteditable="true" class="placeholder" data-placeholder="リフレッシュ / ストレッチなど（ここにクリックして入力できます）"></td>
             </tr>
             <tr>
                 <td>5時限目<br><small>14:20 - 15:10</small></td>
                 <td id="period-5">（データなし）</td>
-                <td contenteditable="true" class="placeholder">（ここにクリックして入力できます）</td>
+                <td contenteditable="true" class="placeholder" data-placeholder="（ここにクリックして入力できます）"></td>
             </tr>
             <tr class="short-row">
                 <td>小休憩<br><small>15:10 - 15:20</small></td>
-                <td colspan="2" contenteditable="true" class="placeholder">リフレッシュ / ストレッチなど（ここにクリックして入力できます）</td>
+                <td colspan="2" contenteditable="true" class="placeholder" data-placeholder="リフレッシュ / ストレッチなど（ここにクリックして入力できます）"></td>
             </tr>
             <tr>
                 <td>6時限目<br><small>15:20 - 16:20</small></td>
                 <td id="period-6">（データなし）</td>
-                <td contenteditable="true" class="placeholder">（ここにクリックして入力できます）</td>
+                <td contenteditable="true" class="placeholder" data-placeholder="（ここにクリックして入力できます）"></td>
             </tr>
             <tr>
                 <td>夜・自由時間</td>
                 <td id="period-7">（データなし）</td>
-                <td contenteditable="true" class="placeholder">（ここにクリックして入力できます）</td>
+                <td id="memo-night" contenteditable="true" class="placeholder" data-placeholder="（ここにクリックして入力できます）"></td>
             </tr>
 
         </tbody>
     </table>
     <script>
-        // 📦 31日分のスケジュールデータ（Excelデータの代わりです）
-        // 1つの日付の中に、1限、2限、3限の内容をセットにして入れておきます！（それ以降も追加済み）
-        const diaryData = {
-            "2026-05-01": {
-                p1: "HTMLの復習",
-                p2: "CSSの調節",
-                p3: "休憩",
-                p4: "応用練習",
-                p5: "ポートフォリオ作成",
-                p6: "夕方の休憩",
-                p7: "リラックス・自主学習"
-            },
-            "2026-05-02": {
-                p1: "JavaScriptの仕組み",
-                p2: "手入力で写経！",
-                p3: "のんびり",
-                p4: "応用練習",
-                p5: "ポートフォリオ作成",
-                p6: "夕方の休憩",
-                p7: "リラックス・自主学習"
-            },
-            "2026-05-03": {
-                p1: "憲法記念日でお休み！",
-                p2: "お風呂でまったり",
-                p3: "ぐーたら",
-                p4: "ぐーたら",
-                p5: "ぐーたら",
-                p6: "ぐーたら",
-                p7: "ぐーたら"
+       
+            // ★ ここに同じGASのURL（末尾が /exec）を貼り付け！
+            const GAS_URL = 'https://script.google.com/macros/s/AKfycbxxX0ayULiotxALyIgs-4PNf6KXNsTtyNX_VDbV8qLua2bJVLcmIDZ1sSKag9wEDGR6ZA/exec';
+
+            // URLから日付（?date=xxxx-xx-xx）を読み込む
+            const urlParams = new URLSearchParams(window.location.search);
+            const selectedDate = urlParams.get('date');
+
+            async function loadDiaryFromGas() {
+                if (selectedDate) {
+                    // 表示用の日付を「5月1日」の形に整える
+                    const dateObj = new Date(selectedDate);
+                    const formattedDate = `${dateObj.getMonth() + 1}月${dateObj.getDate()}日`;
+
+                    document.getElementById('diary-date').textContent = formattedDate;
+                    document.getElementById('diary-title').textContent = `Learning Log - ${selectedDate}`;
+
+                    // 読み込み中のメッセージを一時表示
+                    document.getElementById('period-1').textContent = 'スプレットシートから読み込み中...⏳';
+                    try {
+                        const res = await fetch(GAS_URL);
+                        const diaryData = await res.json();
+
+                        // スプシに該当日のデータがあれば表に流し込む！
+                        if (diaryData[selectedDate]) {
+                            const d = diaryData[selectedDate];
+                            document.getElementById('period-1').textContent = d.p1 || '（データなし）';
+                            document.getElementById('period-2').textContent = d.p2 || '（データなし）';
+                            document.getElementById('period-3').textContent = d.p3 || '（データなし）';
+                            document.getElementById('period-4').textContent = d.p4 || '（データなし）';
+                            document.getElementById('period-5').textContent = d.p5 || '（データなし）';
+                            document.getElementById('period-6').textContent = d.p6 || '（データなし）';
+                            document.getElementById('period-7').textContent = d.p7 || '（データなし）';
+
+            } else {
+                document.getElementById('period-1').textContent = '（データなし）';
             }
-        };
+       } catch (err) {
+            console.error('読み込みエラー:', err);
+            document.getElementById('period-1').textContent = '⚠️ データの読み込みに失敗しました';
+       }
+    } else {
+        // 日付が選ばれていないときのフォールバック
+        document.getElementById('diary-date').textContent = "日付未選択";
+        document.getElementById('diary-title').textContent = "Learning Log - 日付を選んでください";
+        document.getElementById('period-1').textContent = "← 左のカレンダーから日付を選択してください";
+    }
+}
 
+// 画面が開いたら実行！
+loadDiaryFromGas();
 
-        // URLから日付（?date=xxxx-xx-xx」を読み込む
-        const urlParams = new URLSearchParams(window.location.search);
-        const selectedDate = urlParams.get('date');
+// =========================================================
+// メモ欄の自動保存・復元（localStorage）
+// =========================================================
+function getMemoStorageKey() {
+    const targetDate = (typeof selectedDate !== 'undefined' && selectedDate)
+    return `diary_nemo_${targetDate}`;
+}
 
-        if (selectedDate) {
-            // 表示用の日付を「5月1日」の形にちょっとおめかしする処理
-            const dateObj = new Date(selectedDate);
-            const formattedDate = `${dateObj.getMonth() + 1}月${dateObj.getDate()}日`;
+function loadSavedMemos() {
+    const cells = document.querySelectorAll('[contenteditable="true"]');
+    const savedRaw = localStorage.getItem(getMemoStorageKey());
+    if (!savedRaw) return;
 
-            // 画面の日付テキストを書き換える
-            document.getElementById('diary-date').textContent = formattedDate;
-            document.getElementById('diary-title').textContent = `Learning Log - ${selectedDate}`;
-
-            // 💡 もしデータが存在したら、表の中に文字を流し込む！
-            if (diaryData[selectedDate]) {
-                document.getElementById('period-1').textContent = diaryData[selectedDate].p1;
-                document.getElementById('period-2').textContent = diaryData[selectedDate].p2;
-                document.getElementById('period-3').textContent = diaryData[selectedDate].p3;
-                document.getElementById('period-4').textContent = diaryData[selectedDate].p4;
-                document.getElementById('period-5').textContent = diaryData[selectedDate].p5;
-                document.getElementById('period-6').textContent = diaryData[selectedDate].p6;
-                document.getElementById('period-7').textContent = diaryData[selectedDate].p7;
-
+    try {
+        const savedMemos = JSON.parse(savedRaw);
+        cells.forEach((cell, index) => {
+            if (Object.prototype.hasOwnProperty.call(savedMemos, index)) {
+                cell.textContent = savedMemos[index];
             }
-        } else {
-            // 💡 【ここの追加！】日付が選ばれていないときのフォールバック
-            document.getElementById('diary-date').textContent = "日付未選択";
-            document.getElementById('diary-tiile').textContent = "Learning Log -日付を選んでください";
+        });
+    } catch (err) {
+        console.error('メモの読み込みエラー:', err);
+    }
+}
 
-            // ついでに、表の中身に「カレンダーから選んでね」と優しく書いておくとさらに親切です！
-            document.getElementById('period-1').textContent = "← 左のカレンダーから日付を選択してください。";
+function saveCurrentMemos() {
+    const cells = document.querySelectorAll('[contenteditable="true"]');
+    const memos = {};
+    cells.forEach((cell, index) => {
+        memos[index] = cell.textContent;
+    });
+    localStorage.setItem(getMemoStorageKey(), JSON.stringify(memos));
+}
 
-        }
+function initMemoAutoSave() {
+    const cells = document.querySelectorAll('[contenteditable="true"]');
+    cells.forEach((cell) => {
+        cell.addEventListener('input', saveCurrentMemos);
+        cell.addEventListener('blur', saveCurrentMemos);
+    });
+}
 
-        // ダークモードの関数（こちらもバッチリ引き継ぎ）
+// 初期設定＆GAS読み込み完了後に保存済みメモを反映
+initMemoAutoSave();
+loadSavedMemos();
+if (typeof loadDiaryFromGas === 'function') {
+    Promise.resolve(loadDiaryFromGas()).finally(() => {
+        loadSavedMemos();
+    });
+}
+       // ダークモードの関数（こちらもバッチリ引き継ぎ）
         function toggleDarkMode(){
             document.documentElement.classList.toggle('dark');
             const isDark = document.documentElement.classList.contains('dark');
@@ -196,6 +238,34 @@
                 btn.innerHTML = '🌙 ダークモードにする'; btn.style.background = '#fff'; btn.style.color = '#333'; btn.style.borderColor = '#ddd';
             }
         } 
+
+        document.querySelectorAll('[contenteditable="true"][data-placeholder]').forEach((el) => {
+            const placeholderText = el.getAttribute('data-placeholder');
+
+            function refreshPlaceholder() {
+                const currentText = el.textContent.trim();
+                if (currentText === '') {
+                    el.textContent = placeholderText;
+                    el.style.color = '#999';
+                }
+            }
+
+            el.addEventListener('focus', () => {
+                if (el.textContent.trim() === placeholderText) {
+                    el.textContent = '';
+                    el.style.color = '';
+                }
+            });
+
+            el.addEventListener('blur', () => {
+                refreshPlaceholder();
+                if (typeof saveCurrentMemos === 'function') {
+                    saveCurrentMemos();
+                }
+            });
+
+            refreshPlaceholder();
+        });
 
     </script>
 </body>
