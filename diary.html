@@ -13,7 +13,7 @@
         th { background-color: #4a4a4a; color: white; font-weight: bold; padding: 15px; text-align: center; border: none; }
         td { padding: 12px 15px; border-bottom: 1px solid #eee; text-align: left; vertical-align: middle; }
         .short-row td { padding-top: 2px; padding-bottom: 2px; background-color: #fafafa; font-size: 0.85em; color: #888; }
-        .placeholder { color: #bbb; }
+        .placeholder { color: #333; }
         .placeholder:focus { background-color: #fffde7; outline: none; border: 1px solid #ffcc80; }
 
         @media (max-width: 600px) {
@@ -38,8 +38,10 @@
             color: #f5f5f5;            /* 💡文字色を少し明るい白系にしておくと読みやすくなります！ */
         }
 
-        [contentededitable="true"]:empty::before {
-            content: attr(dara-placeholder);
+        html.dark a { color: #d1d5db !important; }
+
+        [contenteditable="true"]:empty::before {
+            content: attr(data-placeholder);
             color: #999;
             pointer-events: none;
         }
@@ -174,14 +176,13 @@
     }
 }
 
-// 画面が開いたら実行！
-loadDiaryFromGas();
+
 
 // =========================================================
 // メモ欄の自動保存・復元（localStorage）
 // =========================================================
 function getMemoStorageKey() {
-    const targetDate = (typeof selectedDate !== 'undefined' && selectedDate)
+    const targetDate = (typeof selectedDate !== 'undefined' && selectedDate) ? selectedDate : 'default';
     return `diary_nemo_${targetDate}`;
 }
 
@@ -211,13 +212,13 @@ function saveCurrentMemos() {
     localStorage.setItem(getMemoStorageKey(), JSON.stringify(memos));
 }
 
-function initMemoAutoSave() {
+/* function initMemoAutoSave() {
     const cells = document.querySelectorAll('[contenteditable="true"]');
     cells.forEach((cell) => {
         cell.addEventListener('input', saveCurrentMemos);
         cell.addEventListener('blur', saveCurrentMemos);
     });
-}
+} */
 
 // 初期設定＆GAS読み込み完了後に保存済みメモを反映
 initMemoAutoSave();
@@ -227,46 +228,51 @@ if (typeof loadDiaryFromGas === 'function') {
         loadSavedMemos();
     });
 }
-       // ダークモードの関数（こちらもバッチリ引き継ぎ）
-        function toggleDarkMode(){
+       // ダークモードのボタン見た目を整える関数
+       function updateDarkModeButton(isDark) {
+           const btn = document.getElementById('darkModeBtn');
+           if (!btn) return;
+           if (isDark) {
+            btn.innerHTML = '☀️ ライトモードにする';
+            btn.style.background = '#333';
+            btn.style.color = '#fff';
+            btn.style.borderColor = '#555';
+           } else {
+            btn.innerHTML = '🌙 ダークモードにする';
+            btn.style.background = '#fff';
+            btn.style.color = '#333';
+            btn.style.borderColor = '#ddd';
+           }
+       } 
+
+       // ダークモードを切り替えてブラウザに記憶する関数
+       function toggleDarkMode() {
             document.documentElement.classList.toggle('dark');
             const isDark = document.documentElement.classList.contains('dark');
-            const btn = document.getElementById('darkModeBtn');
-            if (isDark) {
-                btn.innerHTML = '☀️ ライトモードにする'; btn.style.background = '#333'; btn.style.color = '#fff'; btn.style.borderColor = '#555';                
-            } else {
-                btn.innerHTML = '🌙 ダークモードにする'; btn.style.background = '#fff'; btn.style.color = '#333'; btn.style.borderColor = '#ddd';
-            }
+            localStorage.setItem('calendar_dark_mode', isDark ? 'on' : 'off');
+            updateDarkModeButton(isDark);
         } 
 
-        document.querySelectorAll('[contenteditable="true"][data-placeholder]').forEach((el) => {
-            const placeholderText = el.getAttribute('data-placeholder');
+        // ★ ページを開いたときに前回のダークモード設定を復元！
+        if (localStorage.getItem('calendar_dark_mode') === 'on') {
+            document.documentElement.classList.add('dark');
+            updateDarkModeButton(true);
+        }
 
-            function refreshPlaceholder() {
-                const currentText = el.textContent.trim();
-                if (currentText === '') {
-                    el.textContent = placeholderText;
-                    el.style.color = '#999';
+      
+    function initMemoAutoSave() {
+        const cells = document.querySelectorAll('[contenteditable="true"]');
+        cells.forEach((cell) => {
+            cell.addEventListener('input', saveCurrentMemos);
+            cell.addEventListener('blur', () => {
+                // 中身を全部消した時に、CSSのプレースホルダーが綺麗に戻るようお掃除する
+                if (cell.textContent.trim() === '') {
+                    cell.innerHTML = '';
                 }
-            }
-
-            el.addEventListener('focus', () => {
-                if (el.textContent.trim() === placeholderText) {
-                    el.textContent = '';
-                    el.style.color = '';
-                }
+                saveCurrentMemos();
             });
-
-            el.addEventListener('blur', () => {
-                refreshPlaceholder();
-                if (typeof saveCurrentMemos === 'function') {
-                    saveCurrentMemos();
-                }
-            });
-
-            refreshPlaceholder();
         });
-
+    }
     </script>
 </body>
 </html>
